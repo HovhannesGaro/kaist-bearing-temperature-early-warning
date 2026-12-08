@@ -1,0 +1,199 @@
+STEPS 1-2: cross-validation
+model               scheme  fold_acc_mean  fold_acc_sd  pooled_acc  macro_f1  fold_auc_mean  fold_auc_sd  auc_defined_folds
+   RF Stratified (article)          0.938        0.034       0.938     0.933          1.000        0.001                  5
+  SVM Stratified (article)          0.883        0.063       0.884     0.885          0.967        0.020                  5
+   RF         Time-blocked          0.631        0.379       0.636     0.555          0.977        0.007                  2
+  SVM         Time-blocked          0.401        0.342       0.403     0.370          0.807        0.136                  2
+
+Per-fold accuracy and ROC-AUC
+model               scheme  fold                 test_stages  accuracy  macro_auc
+   RF Stratified (article)     1 Healthy/Developing/Advanced     0.962      1.000
+   RF Stratified (article)     2 Healthy/Developing/Advanced     0.885      1.000
+   RF Stratified (article)     3 Healthy/Developing/Advanced     0.923      0.998
+   RF Stratified (article)     4 Healthy/Developing/Advanced     0.962      1.000
+   RF Stratified (article)     5 Healthy/Developing/Advanced     0.960      1.000
+  SVM Stratified (article)     1 Healthy/Developing/Advanced     0.885      0.974
+  SVM Stratified (article)     2 Healthy/Developing/Advanced     0.962      0.994
+  SVM Stratified (article)     3 Healthy/Developing/Advanced     0.923      0.967
+  SVM Stratified (article)     4 Healthy/Developing/Advanced     0.846      0.939
+  SVM Stratified (article)     5 Healthy/Developing/Advanced     0.800      0.960
+   RF         Time-blocked     1                     Healthy     0.846        NaN
+   RF         Time-blocked     2          Healthy/Developing     0.769      0.982
+   RF         Time-blocked     3                  Developing     0.962        NaN
+   RF         Time-blocked     4         Developing/Advanced     0.577      0.972
+   RF         Time-blocked     5                    Advanced     0.000        NaN
+  SVM         Time-blocked     1                     Healthy     0.000        NaN
+  SVM         Time-blocked     2          Healthy/Developing     0.692      0.711
+  SVM         Time-blocked     3                  Developing     0.731        NaN
+  SVM         Time-blocked     4         Developing/Advanced     0.500      0.903
+  SVM         Time-blocked     5                    Advanced     0.080        NaN
+
+STEP 3: past-only monitoring
+RESEARCH QUESTION: does V+T give an earlier persistent warning than V, without more false alarms?
+  V+T earlier than V:                          0/27 settings
+  V+T earlier AND no more false alarms:        0/27 settings (needed: 18)
+  ANSWER: NO
+  Hours gained by V+T over V:                  median -27.0 h (IQR -64.0 to -0.5, range -82 to +0)
+
+DOES TEMPERATURE LEAD OR LAG VIBRATION? (T vs V; > 0 means T warns earlier)
+  T earlier / same / later than V:             0 / 6 / 21
+  Lead of T over V:                            median -76.0 h (IQR -82.0 to -46.0, range -94 to +0)
+  Selected article's visual estimate:          +15 to +25 h
+  Settings with a T lead inside 15-25 h:       0/27
+
+AMBIENT-COMPENSATED INDICATOR (change in false-alarm hours; < 0 = fewer false alarms)
+  T vs T_raw:                                  median +0.0 h (IQR +0.0 to +0.0, range +0 to +0)
+  V+T vs V+T_raw:                              median +0.0 h (IQR +0.0 to +0.0, range -4 to +0)
+
+FALSE ALARMS (hours N..37 above threshold), median over settings: V 3, T 0, V+T 0
+FALSE-ALARM RATE per monitored healthy hour (38 - N = 28, 18, 8 h for N = 10, 20, 30):
+  V        median 0.167; mean by N N=10: 0.155, N=20: 0.111, N=30: 0.167; settings with a false alarm 21/27
+  V+T_raw  median 0.000; mean by N N=10: 0.048, N=20: 0.000, N=30: 0.000; settings with a false alarm 3/27
+  T_raw    median 0.000; mean by N N=10: 0.000, N=20: 0.000, N=30: 0.000; settings with a false alarm 0/27
+  V+T      median 0.000; mean by N N=10: 0.000, N=20: 0.000, N=30: 0.000; settings with a false alarm 0/27
+  T        median 0.000; mean by N N=10: 0.000, N=20: 0.000, N=30: 0.000; settings with a false alarm 0/27
+  (Within one setting, V and V+T share the same window, so the decision rule compares like with like.)
+
+NOTE: the 27 settings analyse ONE bearing in 27 ways. Agreement across them shows robustness to
+analysis choices; it is not 27 independent results and not a statistical test.
+
+MAIN SETTING (N = 20, k = 3): first persistent warning hour
+  Mahalanobis     V:  38  T: 121  V+T:  77
+  IsolationForest V:  50  T:  50  V+T:  50
+  OneClassSVM     V:  47  T: 128  V+T: 116
+
+EXPLORATORY: first S hours left out of the baseline
+  S=0: V+T earlier than V in 0/27, earlier with no more false alarms in 0/27; gain of V+T over V median -27 h; T earlier/same/later than V 0/6/21 (median -76 h); median warning hour V 47, T 121, V+T 76; median false alarms V 3, T 0, V+T 0
+  S=1: V+T earlier than V in 0/27, earlier with no more false alarms in 0/27; gain of V+T over V median -12 h; T earlier/same/later than V 0/0/27 (median -71 h); median warning hour V 49, T 121, V+T 55; median false alarms V 2, T 0, V+T 0
+  S=3: V+T earlier than V in 6/27, earlier with no more false alarms in 3/27; gain of V+T over V median +0 h; T earlier/same/later than V 11/5/11 (median +0 h); median warning hour V 51, T 50, V+T 50; median false alarms V 1, T 0, V+T 0
+(added after the main results were seen; report as a sensitivity analysis)
+
+CONFIGURATION
+{
+ "FORCE_RECOMPUTE_FEATURES": false,
+ "USE_SYNTHETIC": false,
+ "SYNTH_SECONDS": 8,
+ "FS": 25600,
+ "WINDOW_SEC": 1.0,
+ "WELCH_NPERSEG": 4096,
+ "WELCH_NOVERLAP": 2048,
+ "DEFECT_FREQS": {
+  "bpfo": 107.4,
+  "bpfi": 162.2,
+  "bsf": 70.9
+ },
+ "SUBBANDS": [
+  [
+   0,
+   1000
+  ],
+  [
+   1000,
+   3000
+  ],
+  [
+   3000,
+   6000
+  ],
+  [
+   6000,
+   12800.0
+  ]
+ ],
+ "TEMP_DECIM": 256,
+ "TEMP_LOWPASS_HZ": 1.0,
+ "STAGE_BOUNDS": [
+  40,
+  100
+ ],
+ "STAGE_NAMES": [
+  "Healthy",
+  "Developing",
+  "Advanced"
+ ],
+ "FA_END_HOUR": 38,
+ "ARTICLE_ACC": {
+  "RF": 0.941,
+  "SVM": 0.913
+ },
+ "N_FOLDS": 5,
+ "BLOCK_GAP_HOURS": 2,
+ "N_GRID": [
+  10,
+  20,
+  30
+ ],
+ "K_GRID": [
+  2,
+  3,
+  5
+ ],
+ "DETECTORS": [
+  "Mahalanobis",
+  "IsolationForest",
+  "OneClassSVM"
+ ],
+ "MAIN_N": 20,
+ "MAIN_K": 3,
+ "THRESH_SIGMA": 3.0,
+ "NEVER_WARN_HOUR": 128,
+ "OCSVM_NU": 0.05,
+ "IFOREST_TREES": 200,
+ "MAX_TRAIN_WINDOWS": 4000,
+ "SEED": 42,
+ "COLORS": {
+  "V": "#2a78d6",
+  "T": "#eb6834",
+  "V+T": "#1baf7a"
+ },
+ "GREY": "#8a8985",
+ "TAG": "",
+ "H": 129,
+ "END_HOUR": 128,
+ "N": 30,
+ "STARTUP_EXCLUDE": [
+  0,
+  1,
+  3
+ ],
+ "S": 3,
+ "SET_ORDER": [
+  "V",
+  "V+T_raw",
+  "T_raw",
+  "V+T",
+  "T"
+ ],
+ "SET_COLOR": {
+  "V": "#2a78d6",
+  "T": "#eb6834",
+  "V+T": "#1baf7a",
+  "T_raw": "#eb6834",
+  "V+T_raw": "#1baf7a"
+ },
+ "SET_LABEL": {
+  "V": "V (vibration)",
+  "V+T_raw": "V+T_raw (fused, raw temperature)",
+  "T_raw": "T_raw (temperature, raw)",
+  "V+T": "V+T (fused, with \u0394T features)",
+  "T": "T (temperature, with \u0394T features)"
+ },
+ "SET_SHORT": {
+  "V": "Vibration\n(V)",
+  "V+T": "Fused\n(V+T)",
+  "T": "Temperature\n(T)",
+  "T_raw": "Temperature, raw",
+  "V+T_raw": "Fused, raw temp."
+ },
+ "STRAT": "Stratified (article)",
+ "TIME": "Time-blocked",
+ "EDGE": "#8a8985",
+ "INK": "#0b0b0b",
+ "SOFT": "#52514e",
+ "NEVER_X": 137,
+ "DET_MARK": {
+  "Mahalanobis": "o",
+  "IsolationForest": "s",
+  "OneClassSVM": "^"
+ }
+}

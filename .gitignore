@@ -1,0 +1,7 @@
+# Raw KAIST data (download from Mendeley Data, see README)
+*.zip
+Korean_bearing_dataset*/
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+*.pyc

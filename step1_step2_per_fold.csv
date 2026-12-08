@@ -1,0 +1,21 @@
+model,scheme,fold,test_stages,accuracy,macro_auc
+RF,Stratified (article),1,Healthy/Developing/Advanced,0.9615384615384616,1.0
+RF,Stratified (article),2,Healthy/Developing/Advanced,0.8846153846153846,1.0
+RF,Stratified (article),3,Healthy/Developing/Advanced,0.9230769230769231,0.998015873015873
+RF,Stratified (article),4,Healthy/Developing/Advanced,0.9615384615384616,1.0
+RF,Stratified (article),5,Healthy/Developing/Advanced,0.96,1.0
+SVM,Stratified (article),1,Healthy/Developing/Advanced,0.8846153846153846,0.9738095238095238
+SVM,Stratified (article),2,Healthy/Developing/Advanced,0.9615384615384616,0.9937169312169312
+SVM,Stratified (article),3,Healthy/Developing/Advanced,0.9230769230769231,0.9666005291005292
+SVM,Stratified (article),4,Healthy/Developing/Advanced,0.8461538461538461,0.9394179894179895
+SVM,Stratified (article),5,Healthy/Developing/Advanced,0.8,0.9599673202614379
+RF,Time-blocked,1,Healthy,0.8461538461538461,
+RF,Time-blocked,2,Healthy/Developing,0.7692307692307693,0.9821428571428572
+RF,Time-blocked,3,Developing,0.9615384615384616,
+RF,Time-blocked,4,Developing/Advanced,0.5769230769230769,0.9715909090909091
+RF,Time-blocked,5,Advanced,0.0,
+SVM,Time-blocked,1,Healthy,0.0,
+SVM,Time-blocked,2,Healthy/Developing,0.6923076923076923,0.7113095238095237
+SVM,Time-blocked,3,Developing,0.7307692307692307,
+SVM,Time-blocked,4,Developing/Advanced,0.5,0.9034090909090908
+SVM,Time-blocked,5,Advanced,0.08,
